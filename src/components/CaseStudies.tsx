@@ -7,6 +7,8 @@ import './CaseStudies.css';
 import CeremonyGallery from './CeremonyGallery';
 import CaseVideos from './CaseVideos';
 
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 function Artwork({image,className='',fit='slice',align='xMidYMid'}:{image:CaseImage;className?:string;fit?:'slice'|'meet';align?:'xMidYMid'|'xMidYMin'}) {
  const cropId=useId();
  return <svg className={className} viewBox={image.crop.join(' ')} role="img" aria-label={image.caption} preserveAspectRatio={`${align} ${fit}`}><defs><clipPath id={cropId}><rect x={image.crop[0]} y={image.crop[1]} width={image.crop[2]} height={image.crop[3]}/></clipPath></defs><image clipPath={`url(#${cropId})`} href={`${import.meta.env.BASE_URL}images/${image.file}`} width={image.width} height={image.height}/></svg>;
@@ -21,7 +23,7 @@ export default function CaseStudies() {
  useEffect(()=>{if(!api)return; select(); api.on('select',select).on('reInit',select); return ()=>{api.off('select',select).off('reInit',select);};},[api,select]);
  useEffect(()=>{if(!api)return; const sync=()=>{const m=location.hash.match(/^#case-(\d+)$/);if(m){const i=cases.findIndex(c=>c.number===m[1]);if(i>=0)api.scrollTo(i,true);}};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync);},[api]);
  useEffect(()=>{if(!api||!track.current)return; const container=track.current.parentElement!;let width=container.clientWidth;const observer=new ResizeObserver(()=>{const next=container.clientWidth;if(next!==width){width=next;api.reInit();}});observer.observe(container);return()=>observer.disconnect();},[api]);
- useLayoutEffect(()=>{const card=track.current?.children[selected] as HTMLElement|undefined;if(!card)return;const measure=()=>setHeight(card.getBoundingClientRect().height);measure();const observer=new ResizeObserver(measure);observer.observe(card);return()=>observer.disconnect();},[selected]);
+ useClientLayoutEffect(()=>{const card=track.current?.children[selected] as HTMLElement|undefined;if(!card)return;const measure=()=>setHeight(card.getBoundingClientRect().height);measure();const observer=new ResizeObserver(measure);observer.observe(card);return()=>observer.disconnect();},[selected]);
  return <section id="cases" className="section cases-section">
   <div className="wrap">
    <div className="section-heading"><span className="section-index">02 /</span><h2>НАШИ КЕЙСЫ</h2><p>Реальные проекты, контент и результаты. Листайте кейсы — знакомьтесь с нашей работой.</p></div>
