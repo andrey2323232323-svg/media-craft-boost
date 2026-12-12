@@ -35,6 +35,7 @@ try {
   await expect(page.locator("#services")).toContainText("Таргетированная реклама");
   assert.equal(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent()).name, "Манчестер Диджитал");
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://manchesterdigital.ru/");
+  assert.equal(await page.locator('meta[name="yandex-verification"]').getAttribute("content"), "5629cb9a88e51255");
   assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(), 0);
   console.log("PASS page without JavaScript and structured data");
 
